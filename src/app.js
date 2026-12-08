@@ -81,6 +81,7 @@ async function loadPublic() {
   approved = a || [];
 }
 
+const reviewBar = () => me.admin && drafts.length ? `<a href="#admin" class="rbar"><b>${drafts.length}</b><span>${drafts.length === 1 ? 'draft waits' : 'drafts wait'} for your OK</span><span class="rgo">Review ›</span></a>` : '';
 function needSignIn(why) {
   if (account.signedIn()) return false;
   openJoin(why);
@@ -253,7 +254,7 @@ function feed() {
   approved.forEach((a, k) => posts.splice(Math.min(1 + k * 2, posts.length), 0, artifactPost(a)));
   return `<header class="top"><span style="display:flex;align-items:center;gap:2px"><a href="#new" class="ib" aria-label="Post an artifact">${I.plus}</a><span class="word">Preshift<small>Floor School</small></span></span>
       <a href="#me" class="ib" aria-label="Your activity" style="position:relative">${I.heart}</a></header>
-    <div class="tray hs">${mine}${stories}</div>${posts.join('')}
+    <div class="tray hs">${mine}${stories}</div>${reviewBar()}${posts.join('')}
     <div class="empty">You're all caught up. New lessons land every week.</div>`;
 }
 
@@ -330,7 +331,7 @@ function profile() {
   return `<header class="top"><span style="padding-left:12px;font-size:21px;font-weight:700;letter-spacing:-.03em">${esc(em.split('@')[0])}</span><span style="display:flex"><a href="#new" class="ib" aria-label="Post an artifact">${I.plus}</a>${me.admin ? `<a href="#admin" class="ib" aria-label="Review queue" style="font-size:13px;font-weight:700;color:var(--blue2)">Review</a>` : ''}</span></header>
     <div class="prof"><span class="big" style="background:${ringBg('#2563EB')}"><span>${esc(initials(em))}</span></span>
       <span class="stats"><span><b>${me.mine.length}</b><small>${me.mine.length === 1 ? 'artifact' : 'artifacts'}</small></span><span><b>${earned.size}</b><small>${earned.size === 1 ? 'badge' : 'badges'}</small></span><span><b>${done.length}/6</b><small>modules</small></span></span></div>
-    <div class="bio"><b>${esc(em)}</b><span>Floor School · Preshift</span></div>
+    <div class="bio"><b>${esc(em)}</b><span>Floor School · Preshift</span></div>${me.admin ? reviewBar() || `<a href="#admin" class="rbar"><b>0</b><span>drafts waiting</span><span class="rgo">Review ›</span></a>` : ''}
     <div class="btns"><a class="fb" href="#new">Post an artifact</a><button class="fb" data-signout="1">Sign out</button></div>
     <div class="hl hs">${hl}</div>
     <div class="tabs2"><span class="on">${I.grid}</span></div><div class="grid">${tiles}</div>
