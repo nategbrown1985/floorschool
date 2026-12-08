@@ -133,8 +133,10 @@ function postMedia(p) {
   if (p.kind === 'youtube') {
     return `<div class="media m169" id="m-${p.id}"><img class="ph" src="${p.img}" alt="${esc(p.title)}"><button class="play" data-yt="${p.yt}" data-host="m-${p.id}" aria-label="Play ${esc(p.title)}">${I.play}</button><span class="dur">${esc(p.dur)}</span></div>`;
   }
-  return `<div class="media m45"><img class="ph" src="${p.img}" alt="${esc(p.alt)}"><span class="tag w">${esc(p.tag)}</span>
-    <span class="stkline"><span class="bigplate">${esc(p.big)}</span><br><span style="font-size:20px"><span class="stk">${esc(p.sticker)}</span></span></span></div>`;
+  const over = p.big ? `<span class="tag w">${esc(p.tag)}</span><span class="stkline"><span class="bigplate">${esc(p.big)}</span><br><span style="font-size:20px"><span class="stk">${esc(p.sticker)}</span></span></span>` : '';
+  const go = p.cta ? `<a class="cta" href="${p.cta.href}" ${p.cta.same ? '' : 'target="_blank" rel="noopener"'} style="background:${p.cta.color}">${esc(p.cta.text)}${I.chev}</a>` : '';
+  const img = `<img class="ph" src="${p.img}" alt="${esc(p.alt)}">`;
+  return `<div class="media m45">${p.cta && p.cta.same ? `<a href="${p.cta.href}" style="display:block;height:100%">${img}</a>` : img}${over}</div>${go}`;
 }
 function acts(id, dotsFor) {
   const n = counts[id] || 0;
@@ -291,7 +293,7 @@ function channelPage(id) {
   const grid = C.channelGrids[id] || [];
   const stats = c.stats || [[String(C.posts.filter((p) => p.channel === id).length), 'posts'], ['6', 'modules'], ['Free', 'always']];
   const hl = id === 'preshift' ? C.modules.map((m) => [m.img, m.short]) : grid.filter((t) => t.name).slice(0, 4).map((t) => [t.img, t.name]);
-  const cta = c.cta ? `<a class="fb" href="${c.cta.href}" target="_blank" rel="noopener" style="background:${c.cta.color};color:#fff">${esc(c.cta.text)}</a>` : `<a class="fb" href="#lesson" style="background:var(--blue2);color:#fff">Start Lesson 01</a>`;
+  const cta = c.cta ? `<a class="fb" href="${c.cta.href}" ${/^https?:/.test(c.cta.href) ? 'target="_blank" rel="noopener"' : ''} style="background:${c.cta.color};color:#fff">${esc(c.cta.text)}</a>` : `<a class="fb" href="#lesson" style="background:var(--blue2);color:#fff">Start Lesson 01</a>`;
   return `<header class="top"><a href="#channels" class="ib" aria-label="Back">${I.back}</a><span style="flex:1;font-size:19px;font-weight:700;letter-spacing:-.03em">${esc(c.handle)}</span><span style="width:43px"></span></header>
     <div class="prof"><span class="big" style="background:${ringBg(c.ring)}"><span><img class="ph" src="${c.avatar}" alt=""></span></span>
       <span class="stats">${stats.map(([a, b]) => `<span><b>${esc(a)}</b><small>${esc(b)}</small></span>`).join('')}</span></div>
