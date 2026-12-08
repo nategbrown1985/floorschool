@@ -449,7 +449,8 @@ async function postArtifact() {
 
 // ---------- admin
 async function admin() {
-  if (!me.admin) return '<div class="empty">This page is for reviewers.</div>';
+  if (!me.admin) return `<header class="top"><a href="#me" class="ib" aria-label="Back">${I.back}</a><b style="font-size:16px">Review</b><span style="width:43px"></span></header>
+    <div class="empty" style="display:flex;flex-direction:column;gap:14px;align-items:center">${account.signedIn() ? `<span>You're signed in as <b>${esc(account.email())}</b>, which isn't a reviewer.</span><span>Sign out, then sign in with the reviewer's Google account.</span><button class="fb blue" data-signout="1">Sign out</button>` : `<span>Sign in with the reviewer's Google account to review drafts.</span><button class="fb blue" data-join="1">Sign in</button>`}</div>`;
   const rows = await account.api('GET', '/rest/v1/fs_artifacts?select=*&status=eq.pending&order=created_at.asc') || [];
   drafts = await account.api('GET', '/rest/v1/fs_posts?select=*&status=eq.draft&order=created_at.asc') || [];
   const draftHtml = drafts.map((p) => `<div class="draft">${chanPostHtml(p, true)}
