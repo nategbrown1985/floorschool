@@ -33,6 +33,8 @@ let approved = [];
 let live = [];      // approved channel posts
 let drafts = [];    // channel drafts, admin only
 let play = {};      // riddle reveals and game picks
+let votes = {};     // poll id -> [n per option], approved polls
+let myVotes = {};   // poll id -> my choice
 let slideAt = {};
 
 const chan = (id) => C.channels.find((c) => c.id === id);
@@ -48,13 +50,15 @@ function toast(text) {
 // ---------- data
 async function loadMine() {
   if (!account.signedIn()) return;
-  const [f, r, n, a, adm] = await Promise.all([
+  const [f, r, n, a, adm, v] = await Promise.all([
     account.api('GET', '/rest/v1/fs_follows?select=channel'),
     account.api('GET', '/rest/v1/fs_reactions?select=post_id,kind'),
     account.api('GET', '/rest/v1/fs_notify?select=channel'),
     account.api('GET', `/rest/v1/fs_artifacts?select=*&user_id=eq.${account.userId()}&order=created_at.desc`),
     account.api('POST', '/rest/v1/rpc/fs_is_admin', {}),
+    account.api('GET', '/rest/v1/fs_votes?select=post_id,choice'),
   ]);
+  myVotes = Object.fromEntries((v || []).map((x) => [x.post_id, x.choice]));
   me.follows = new Set((f || []).map((x) => x.channel));
   me.useful = new Set((r || []).filter((x) => x.kind === 'useful').map((x) => x.post_id));
   me.saves = new Set((r || []).filter((x) => x.kind === 'save').map((x) => x.post_id));
@@ -64,11 +68,14 @@ async function loadMine() {
   if (me.admin) drafts = await account.api('GET', '/rest/v1/fs_posts?select=*&status=eq.draft&order=created_at.asc') || [];
 }
 async function loadPublic() {
-  const [c, a, lp] = await Promise.all([
+  const [c, a, lp, pc] = await Promise.all([
     account.pub('/rest/v1/rpc/fs_useful_counts', 'POST', {}),
     account.pub('/rest/v1/fs_artifacts?select=id,module,ran_on,found,changed,display_as,image_path,created_at&status=eq.approved&order=created_at.desc&limit=30'),
     account.pub('/rest/v1/fs_posts?select=id,channel,kind,data,source_url,published_at&status=eq.approved&order=published_at.desc&limit=40'),
+    account.pub('/rest/v1/rpc/fs_poll_counts', 'POST', {}),
   ]);
+  votes = {};
+  (pc || []).forEach((x) => { (votes[x.post_id] ||= [])[x.choice] = Number(x.n); });
   live = lp || [];
   counts = Object.fromEntries((c || []).map((x) => [x.post_id, Number(x.n)]));
   approved = a || [];
@@ -150,7 +157,7 @@ function postHtml(p) {
 }
 // ---------- channel posts (drafted by the morning jobs, approved by a reviewer)
 const STK = (t, size = 20) => `<span style="font-size:${size}px;line-height:1.5"><span class="stk">${esc(t)}</span></span>`;
-function chanMedia(p) {
+function chanMedia(p, review = false) {
   const d = p.data || {};
   if (p.kind === 'news') {
     const stat = d.stat ? `<span class="bigplate">${esc(d.stat)}</span><br>` : '';
@@ -182,6 +189,23 @@ function chanMedia(p) {
       <span style="display:flex;flex-direction:column;gap:8px">${(d.options || []).map((o, i) => `<button class="opt ${cls(i)}" data-pick="${esc(p.id)}" data-i="${i}">${esc(o)}</button>`).join('')}</span>
       ${pick === undefined ? '' : `<span class="reveal" style="font-size:13.5px;line-height:1.45;color:#334155">${esc(d.explain)}</span>`}</div>`;
   }
+  if (p.kind === 'poll') {
+    const mine = myVotes[p.id];
+    const tally = votes[p.id] || [];
+    const total = (d.options || []).reduce((s, _, i) => s + (tally[i] || 0), 0);
+    const shown = mine !== undefined;
+    const row = (o, i) => {
+      if (!shown) return `<button class="opt" data-vote="${esc(p.id)}" data-i="${i}" ${review ? 'disabled' : ''}>${esc(o)}</button>`;
+      const pct = total ? Math.round(100 * (tally[i] || 0) / total) : 0;
+      return `<span class="bar ${i === mine ? 'mine' : ''}" style="--w:${pct / 100};--d:${i * 50}ms"><i></i><span>${esc(o)}${i === mine ? ' <small>· you</small>' : ''}</span><b>${pct}%</b></span>`;
+    };
+    return `<div style="background:#F8FAFC;padding:22px 18px 20px;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+      <span style="display:flex;justify-content:space-between;align-items:center"><span class="tag" style="position:static;background:#2563EB">${esc(d.chip || 'POLL')}</span><b style="font-size:13px;color:#64748B">${shown ? `${total} ${total === 1 ? 'vote' : 'votes'}` : (review ? 'Preview' : 'Managers vote')}</b></span>
+      ${d.context ? `<span style="font-size:12px;color:#64748B">${esc(d.context)}</span>` : ''}
+      <span style="font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-.02em">${esc(d.q)}</span>
+      <span style="display:flex;flex-direction:column;gap:8px">${(d.options || []).map(row).join('')}</span>
+      ${shown && d.explain ? `<span class="reveal" style="font-size:13.5px;line-height:1.45;color:#334155">${esc(d.explain)}</span>` : ''}</div>`;
+  }
   if (p.kind === 'callout') {
     return `<div class="media" style="aspect-ratio:1/1;background:#0F172A;padding:30px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box">
       <span class="tag" style="position:static;align-self:flex-start;background:#F43F5E">${esc(d.chip || 'CALLOUT')}</span>
@@ -193,14 +217,14 @@ function chanMedia(p) {
   }
   return '';
 }
-const SUB = { news: 'Hotel & AI news', insight: 'Psychology', riddle: 'Riddle · from a real inbox', sort: 'Game · sort the alert', callout: 'Callout · from a real inbox', video: 'Research film' };
+const SUB = { news: 'Hotel & AI news', insight: 'Psychology', riddle: 'Riddle · from a real inbox', sort: 'Game · sort the alert', callout: 'Callout · from a real inbox', poll: 'Poll · how would you call it?', video: 'Research film' };
 function chanPostHtml(p, review) {
   const c = chan(p.channel) || chan('news');
   const d = p.data || {};
   const when = p.published_at ? new Date(p.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Draft';
   return `<article class="po" data-post="${esc(p.id)}">
     <div class="ph-head"><a href="#c-${c.id}">${avatar(c)}</a><a class="who" href="#c-${c.id}"><b>${esc(c.handle)}</b><span>${esc(d.sub || SUB[p.kind] || '')}</span></a></div>
-    ${chanMedia(p)}${review ? '' : acts(p.id, 0)}
+    ${chanMedia(p, review)}${review ? '' : acts(p.id, 0)}
     <div class="cap"><span><span class="n">${esc(c.handle)}</span> ${esc(d.take || '')}</span><span class="t">${esc(when)}</span></div>
   </article>`;
 }
@@ -521,6 +545,17 @@ document.addEventListener('click', async (e) => {
   if (d.imgfull) { openViewer(`<img src="${d.imgfull}" alt="Standard operating procedure">`); return; }
   if (d.postArt) { await postArtifact(); return; }
   if (d.reveal) { play[d.reveal] = true; const a = t.closest('article'); const p = live.find((x) => x.id === d.reveal) || drafts.find((x) => x.id === d.reveal); if (a && p) { const tmp = document.createElement('div'); tmp.innerHTML = chanPostHtml(p, !live.includes(p)); a.replaceWith(tmp.firstElementChild); } return; }
+  if (d.vote) {
+    if (needSignIn('Join free to vote and see how other managers called it.')) return;
+    if (myVotes[d.vote] !== undefined) return;
+    const i = Number(d.i);
+    const ok = await account.api('POST', '/rest/v1/fs_votes', { post_id: d.vote, choice: i }, { Prefer: 'resolution=ignore-duplicates,return=minimal' });
+    if (!ok) { toast('That did not save. Check your connection.'); return; }
+    myVotes[d.vote] = i; (votes[d.vote] ||= [])[i] = (votes[d.vote][i] || 0) + 1;
+    const a = t.closest('article'); const p = live.find((x) => x.id === d.vote);
+    if (a && p) { const tmp = document.createElement('div'); tmp.innerHTML = chanPostHtml(p); a.replaceWith(tmp.firstElementChild); }
+    return;
+  }
   if (d.pick) { if (play[d.pick] !== undefined) return; play[d.pick] = Number(d.i); const a = t.closest('article'); const p = live.find((x) => x.id === d.pick) || drafts.find((x) => x.id === d.pick); if (a && p) { const tmp = document.createElement('div'); tmp.innerHTML = chanPostHtml(p, !live.includes(p)); a.replaceWith(tmp.firstElementChild); } return; }
   if (d.pub) {
     const p = drafts.find((x) => x.id === d.pub); const box = $(`take-${d.pub}`);
@@ -533,7 +568,7 @@ document.addEventListener('click', async (e) => {
   if (d.signout) { await account.signOut(); location.hash = '#feed'; location.reload(); return; }
   if (d.wipe) {
     if (t.dataset.armed !== '1') { t.dataset.armed = '1'; t.textContent = 'Tap again to delete everything'; return; }
-    await Promise.all([account.api('DELETE', '/rest/v1/fs_follows?channel=neq.'), account.api('DELETE', '/rest/v1/fs_reactions?post_id=neq.'), account.api('DELETE', '/rest/v1/fs_notify?channel=neq.'), account.api('DELETE', `/rest/v1/fs_artifacts?user_id=eq.${account.userId()}`)]);
+    await Promise.all([account.api('DELETE', '/rest/v1/fs_follows?channel=neq.'), account.api('DELETE', '/rest/v1/fs_reactions?post_id=neq.'), account.api('DELETE', '/rest/v1/fs_notify?channel=neq.'), account.api('DELETE', '/rest/v1/fs_votes?post_id=neq.'), account.api('DELETE', `/rest/v1/fs_artifacts?user_id=eq.${account.userId()}`)]);
     await account.signOut(); toast('Deleted.'); location.hash = '#feed'; location.reload();
   }
 });
