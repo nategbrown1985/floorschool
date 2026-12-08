@@ -72,6 +72,84 @@
       "live": true
     },
     {
+      "id": "news",
+      "name": "Preshift News",
+      "handle": "preshiftnews",
+      "avatar": "img/av-news.jpg",
+      "ring": "#0F172A",
+      "about": "Hotel industry and AI news, every weekday. Headline, link and a two-line Floor take.",
+      "link": "https://floorschool.app",
+      "linkText": "floorschool.app",
+      "live": true,
+      "auto": true,
+      "stats": [
+        [
+          "Daily",
+          "weekdays"
+        ],
+        [
+          "4",
+          "sources"
+        ],
+        [
+          "2 lines",
+          "per take"
+        ]
+      ]
+    },
+    {
+      "id": "floor",
+      "name": "From the Floor",
+      "handle": "fromthefloor",
+      "avatar": "img/av-floor.jpg",
+      "ring": "#2563EB",
+      "about": "Riddles, games and callouts from a real hotel inbox. Guest details always removed.",
+      "link": "https://floorschool.app",
+      "linkText": "floorschool.app",
+      "live": true,
+      "auto": true,
+      "stats": [
+        [
+          "Real",
+          "inbox"
+        ],
+        [
+          "0",
+          "guest details"
+        ],
+        [
+          "Daily",
+          "weekdays"
+        ]
+      ]
+    },
+    {
+      "id": "mind",
+      "name": "Mind & Service",
+      "handle": "mindandservice",
+      "avatar": "img/av-mind.jpg",
+      "ring": "#7C3AED",
+      "about": "The psychology of people, turned into one move for the floor.",
+      "link": "https://floorschool.app",
+      "linkText": "floorschool.app",
+      "live": true,
+      "auto": true,
+      "stats": [
+        [
+          "3",
+          "sources"
+        ],
+        [
+          "1",
+          "move each"
+        ],
+        [
+          "Daily",
+          "weekdays"
+        ]
+      ]
+    },
+    {
       "id": "judgment",
       "name": "Judgment Lab",
       "initials": "JL",
@@ -90,6 +168,13 @@
       "name": "Wine Wednesdays",
       "initials": "WW",
       "about": "Marlowe and Gus on the story behind the bottle. Ep 1: Frank Family.",
+      "live": false
+    },
+    {
+      "id": "cornell",
+      "name": "Cornell Research",
+      "initials": "CU",
+      "about": "Short films on hotel research. Back once the films are re-rendered.",
       "live": false
     }
   ],
@@ -155,19 +240,6 @@
       "dur": "8:33",
       "title": "Unreasonable Hospitality: Does It Hold Up?",
       "caption": "One big book at a time.",
-      "when": "This week"
-    },
-    {
-      "id": "ps-text",
-      "channel": "preshift",
-      "sub": "From the alert queue",
-      "kind": "photo",
-      "img": "img/setup-45.jpg",
-      "alt": "A server setting tables before service",
-      "tag": "GUEST TEXTS",
-      "big": "4:04 AM",
-      "sticker": "“I will be leaving at 3:30pm tomorrow.” Unanswered.",
-      "caption": "A late-checkout request, texted at four in the morning. The alert subject counts the minutes. This is the one to automate first.",
       "when": "This week"
     },
     {
