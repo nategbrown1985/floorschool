@@ -1,0 +1,451 @@
+{
+  "channels": [
+    {
+      "id": "preshift",
+      "name": "Preshift",
+      "handle": "preshift",
+      "avatar": "img/av-preshift.jpg",
+      "ring": "#2563EB",
+      "about": "Floor School lessons and How It Works, for hotel managers.",
+      "link": "https://preshift.app",
+      "linkText": "preshift.app",
+      "live": true
+    },
+    {
+      "id": "sopleased",
+      "name": "SOPleased",
+      "handle": "sopleased",
+      "avatar": "img/av-sopleased.jpg",
+      "ring": "#2E7F72",
+      "about": "Describe a task the way you would tell a new hire. Get a one-page SOP with trainer sign-off and a 2-minute training video.",
+      "link": "https://sopleased.com",
+      "linkText": "sopleased.com",
+      "cta": {
+        "text": "Make one free",
+        "href": "https://sopleased.com",
+        "color": "#2E7F72"
+      },
+      "stats": [
+        [
+          "3",
+          "styles"
+        ],
+        [
+          "7",
+          "industries"
+        ],
+        [
+          "2 min",
+          "videos"
+        ]
+      ],
+      "live": true
+    },
+    {
+      "id": "vbc",
+      "name": "The VideoBookclub",
+      "handle": "thevideobookclub",
+      "avatar": "img/av-vbc.jpg",
+      "ring": "#3B5BDB",
+      "about": "One big book at a time. And whether it holds up.",
+      "link": "https://thevideobookclub.com",
+      "linkText": "thevideobookclub.com",
+      "cta": {
+        "text": "Open the app",
+        "href": "https://thevideobookclub.com",
+        "color": "#F0683E"
+      },
+      "stats": [
+        [
+          "9",
+          "episodes"
+        ],
+        [
+          "7 min",
+          "average"
+        ],
+        [
+          "Free",
+          "app"
+        ]
+      ],
+      "live": true
+    },
+    {
+      "id": "judgment",
+      "name": "Judgment Lab",
+      "initials": "JL",
+      "about": "Step in or keep watching. First night: the Quietly Unhappy Guest.",
+      "live": false
+    },
+    {
+      "id": "ned",
+      "name": "Ned Talks",
+      "initials": "NT",
+      "about": "Empathy and the psychology of service. Ep 6: Blame the Belt.",
+      "live": false
+    },
+    {
+      "id": "wine",
+      "name": "Wine Wednesdays",
+      "initials": "WW",
+      "about": "Marlowe and Gus on the story behind the bottle. Ep 1: Frank Family.",
+      "live": false
+    }
+  ],
+  "posts": [
+    {
+      "id": "ps-lesson01",
+      "channel": "preshift",
+      "sub": "Floor School · Lesson 01",
+      "kind": "slides",
+      "href": "#lesson",
+      "slides": [
+        {
+          "type": "photo",
+          "img": "img/dinner-45.jpg",
+          "alt": "Dinner service in a hotel restaurant",
+          "tag": "MODULE 01 · INBOX TRIAGE",
+          "sticker": "The alerts that pile up aren't the problems. They're the answers."
+        },
+        {
+          "type": "stat",
+          "big": "Overdue",
+          "line": "An alert escalated to the GM.",
+          "kicker": "The guest had written",
+          "quote": "“Awesome.”"
+        },
+        {
+          "type": "pattern",
+          "tag": "THE PATTERN",
+          "a": "Alerts fire on the answer, not on whether anything is wrong.",
+          "b": "Rank by reading the words, not by counting alerts.",
+          "cta": "Watch Lesson 01 →"
+        }
+      ],
+      "caption": "A compliment aged past its deadline and pulled the GM's list in. Lesson 01 is live — run it on your own queue.",
+      "when": "Today"
+    },
+    {
+      "id": "so-checkin",
+      "channel": "sopleased",
+      "sub": "Training video · Hotel",
+      "kind": "landscape",
+      "frames": [
+        "img/so-hotel-checkin-clay_0.05.jpg",
+        "img/so-hotel-checkin-clay_0.25.jpg",
+        "img/so-hotel-checkin-clay_0.85.jpg"
+      ],
+      "video": "https://sopleased.com/demo/hotel-checkin-clay-landscape.mp4",
+      "cta": {
+        "text": "Make your first training video free",
+        "href": "https://sopleased.com",
+        "color": "#2E7F72"
+      },
+      "caption": "Describe a task the way you would tell a new hire. Get a one-page SOP with trainer sign-off and a 2-minute training video. This one: guest check-in at the front desk.",
+      "when": "Today"
+    },
+    {
+      "id": "vbc-unreasonable",
+      "channel": "vbc",
+      "sub": "Book summary",
+      "kind": "youtube",
+      "yt": "Hba_k7k_RH0",
+      "img": "img/yt-unreasonable.jpg",
+      "dur": "8:33",
+      "title": "Unreasonable Hospitality: Does It Hold Up?",
+      "caption": "One big book at a time.",
+      "when": "This week"
+    },
+    {
+      "id": "ps-text",
+      "channel": "preshift",
+      "sub": "From the alert queue",
+      "kind": "photo",
+      "img": "img/setup-45.jpg",
+      "alt": "A server setting tables before service",
+      "tag": "GUEST TEXTS",
+      "big": "4:04 AM",
+      "sticker": "“I will be leaving at 3:30pm tomorrow.” Unanswered.",
+      "caption": "A late-checkout request, texted at four in the morning. The alert subject counts the minutes. This is the one to automate first.",
+      "when": "This week"
+    },
+    {
+      "id": "so-handoff",
+      "channel": "sopleased",
+      "sub": "Training video · Real photos",
+      "kind": "landscape",
+      "frames": [
+        "img/so-frontdesk-warm-handoff-broll_0.05.jpg",
+        "img/so-frontdesk-warm-handoff-broll_0.45.jpg",
+        "img/so-frontdesk-warm-handoff-broll_0.65.jpg"
+      ],
+      "video": "https://sopleased.com/demo/frontdesk-warm-handoff-broll-landscape.mp4",
+      "cta": {
+        "text": "Make your first training video free",
+        "href": "https://sopleased.com",
+        "color": "#2E7F72"
+      },
+      "caption": "Warm handoff at the front desk, in seven steps — made with photos of a real lobby.",
+      "when": "This week"
+    },
+    {
+      "id": "ps-banquet",
+      "channel": "preshift",
+      "sub": "How It Works · Ep 3",
+      "kind": "youtube",
+      "yt": "SBJChLKbvmA",
+      "img": "img/yt-banquet.jpg",
+      "dur": "3:11",
+      "title": "Who runs a banquet? A piece of paper.",
+      "caption": "The life of a banquet event, from both sides.",
+      "when": "Last month"
+    },
+    {
+      "id": "vbc-why",
+      "channel": "vbc",
+      "sub": "Book summary",
+      "kind": "youtube",
+      "yt": "g6qgX5tXID8",
+      "img": "img/yt-why.jpg",
+      "dur": "6:51",
+      "title": "Start With Why: Does It Hold Up?",
+      "caption": "One big book at a time.",
+      "when": "Last month"
+    },
+    {
+      "id": "vbc-tfs",
+      "channel": "vbc",
+      "sub": "Book summary",
+      "kind": "youtube",
+      "yt": "4K5md6u1uxg",
+      "img": "img/yt-tfs.jpg",
+      "dur": "7:10",
+      "title": "Thinking, Fast and Slow: Does It Hold Up?",
+      "caption": "One big book at a time.",
+      "when": "Last month"
+    }
+  ],
+  "channelGrids": {
+    "vbc": [
+      {
+        "img": "img/yt-whale-34.jpg",
+        "label": "6:33",
+        "yt": "50CJoaaeVk0"
+      },
+      {
+        "img": "img/yt-atomic-34.jpg",
+        "label": "6:36",
+        "yt": "y72UkI3FYBc",
+        "name": "Atomic Habits"
+      },
+      {
+        "img": "img/yt-creativity-34.jpg",
+        "label": "5:50",
+        "yt": "Ds2hvqwjyTI"
+      },
+      {
+        "img": "img/yt-subtle-34.jpg",
+        "label": "8:25",
+        "yt": "xxTir9ZLnkY"
+      },
+      {
+        "img": "img/yt-tgr-34.jpg",
+        "label": "10:23",
+        "yt": "jJdanDuqsIA"
+      },
+      {
+        "img": "img/yt-why-34.jpg",
+        "label": "6:51",
+        "yt": "g6qgX5tXID8",
+        "name": "Start With Why"
+      },
+      {
+        "img": "img/yt-unreasonable-34.jpg",
+        "label": "8:33",
+        "yt": "Hba_k7k_RH0",
+        "name": "Hospitality"
+      },
+      {
+        "img": "img/yt-nonobvious-34.jpg",
+        "label": "7:45",
+        "yt": "CbPvSo89Q9c"
+      },
+      {
+        "img": "img/yt-tfs-34.jpg",
+        "label": "7:10",
+        "yt": "4K5md6u1uxg",
+        "name": "Fast and Slow"
+      }
+    ],
+    "sopleased": [
+      {
+        "img": "img/so-hotel-checkin-clay_0.05-34.jpg",
+        "label": "Check-in",
+        "video": "https://sopleased.com/demo/hotel-checkin-clay-landscape.mp4",
+        "name": "Check-in"
+      },
+      {
+        "img": "img/so-sop-34.jpg",
+        "label": "The SOP",
+        "full": "img/sop-checkin.png",
+        "name": "The SOP"
+      },
+      {
+        "img": "img/so-frontdesk-warm-handoff-broll_0.05-34.jpg",
+        "label": "Handoff",
+        "video": "https://sopleased.com/demo/frontdesk-warm-handoff-broll-landscape.mp4",
+        "name": "Handoff"
+      },
+      {
+        "img": "img/so-hotel-checkin-clay_0.25-34.jpg",
+        "label": "",
+        "video": "https://sopleased.com/demo/hotel-checkin-clay-landscape.mp4"
+      },
+      {
+        "img": "img/so-hotel-checkin-clay_0.85-34.jpg",
+        "label": "Quick check",
+        "video": "https://sopleased.com/demo/hotel-checkin-clay-landscape.mp4",
+        "name": "Quick check"
+      },
+      {
+        "img": "img/so-frontdesk-warm-handoff-broll_0.45-34.jpg",
+        "label": "",
+        "video": "https://sopleased.com/demo/frontdesk-warm-handoff-broll-landscape.mp4"
+      }
+    ],
+    "preshift": [
+      {
+        "img": "img/dinner-34.jpg",
+        "label": "Lesson 01",
+        "href": "#lesson"
+      },
+      {
+        "img": "img/yt-banquet-34.jpg",
+        "label": "3:11",
+        "yt": "SBJChLKbvmA"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "n": "01",
+      "name": "Inbox triage",
+      "short": "Triage",
+      "img": "img/dinner-sq.jpg",
+      "open": true
+    },
+    {
+      "n": "02",
+      "name": "The briefing",
+      "short": "Briefing",
+      "img": "img/setup-sq.jpg"
+    },
+    {
+      "n": "03",
+      "name": "The SOP",
+      "short": "The SOP",
+      "img": "img/room-sq.jpg"
+    },
+    {
+      "n": "04",
+      "name": "The glitch",
+      "short": "Glitch",
+      "img": "img/bar-sq.jpg"
+    },
+    {
+      "n": "05",
+      "name": "The weekly forecast",
+      "short": "Forecast",
+      "img": "img/pool-sq.jpg"
+    },
+    {
+      "n": "06",
+      "name": "When not to use AI",
+      "short": "Not AI",
+      "img": "img/ocean-sq.jpg"
+    }
+  ],
+  "lesson": {
+    "n": "01",
+    "title": "Inbox triage",
+    "bg": "img/dinner-tall.jpg",
+    "chapters": [
+      {
+        "kind": "alert",
+        "title": "Overdue “Overall Experience” Alert",
+        "to": [
+          "Alert list",
+          "GM Alert"
+        ],
+        "rows": [
+          [
+            "Alert status",
+            "Overdue"
+          ],
+          [
+            "Contact preference",
+            "Do Not Contact"
+          ]
+        ],
+        "field": "Additional details",
+        "value": "Awesome",
+        "sticker": "The alert was a compliment.",
+        "caption": "It aged past its deadline and pulled the GM's distribution list in. Nothing was wrong."
+      },
+      {
+        "kind": "quote",
+        "kicker": "A post-stay alert opened on this:",
+        "quote": "“My hair dryer was broken but housekeeping sent a new one quickly.”",
+        "sticker": "Found. Fixed. Still an alert.",
+        "caption": "The issue was handled before the guest left. The alert still opened, with 72 hours on its clock."
+      },
+      {
+        "kind": "rule",
+        "kicker": "THE PATTERN",
+        "a": "Alerts fire on the answer,",
+        "b": "not on whether anything is wrong.",
+        "sticker": "Counting alerts overstates the problem.",
+        "caption": "Anything that ranks by severity has to read the guest's own words, not the alert type."
+      },
+      {
+        "kind": "clock",
+        "kicker": "THE CLOCK THAT MATTERS",
+        "items": [
+          [
+            "2 hours",
+            "Respond to an in-stay alert"
+          ],
+          [
+            "8 hours",
+            "Close it"
+          ],
+          [
+            "72 hours",
+            "Post-stay goes overdue"
+          ]
+        ],
+        "sticker": "The deadline is printed in the email.",
+        "caption": "Status in the subject, deadline in the body, escalation in the To line. The email already says what to do first."
+      },
+      {
+        "kind": "quote",
+        "kicker": "Unanswered guest text · 4:04 AM",
+        "quote": "“Hi I will be leaving at 3:30pm tomorrow”",
+        "sticker": "Fix this one first.",
+        "caption": "A late-checkout request at four in the morning, and the subject line counts the minutes. A person can't watch that queue all night. A machine can."
+      },
+      {
+        "kind": "move",
+        "kicker": "YOUR MOVE",
+        "steps": [
+          "Copy ten alerts with names, phones and emails taken out.",
+          "Ask AI to sort each one: real issue, already fixed, or compliment.",
+          "Read its sort against the guest's words. Count what was never a problem."
+        ],
+        "sticker": "Then post what you found.",
+        "caption": "Run it on your own queue this week. Share the count, not the guests."
+      }
+    ]
+  }
+}
