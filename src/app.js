@@ -30,6 +30,9 @@ let C = null;            // content
 let me = { follows: new Set(), useful: new Set(), saves: new Set(), notify: new Set(), admin: false, mine: [] };
 let counts = {};
 let approved = [];
+let live = [];      // approved channel posts
+let drafts = [];    // channel drafts, admin only
+let play = {};      // riddle reveals and game picks
 let slideAt = {};
 
 const chan = (id) => C.channels.find((c) => c.id === id);
@@ -58,12 +61,15 @@ async function loadMine() {
   me.notify = new Set((n || []).map((x) => x.channel));
   me.mine = a || [];
   me.admin = adm === true;
+  if (me.admin) drafts = await account.api('GET', '/rest/v1/fs_posts?select=*&status=eq.draft&order=created_at.asc') || [];
 }
 async function loadPublic() {
-  const [c, a] = await Promise.all([
+  const [c, a, lp] = await Promise.all([
     account.pub('/rest/v1/rpc/fs_useful_counts', 'POST', {}),
     account.pub('/rest/v1/fs_artifacts?select=id,module,ran_on,found,changed,display_as,image_path,created_at&status=eq.approved&order=created_at.desc&limit=30'),
+    account.pub('/rest/v1/fs_posts?select=id,channel,kind,data,source_url,published_at&status=eq.approved&order=published_at.desc&limit=40'),
   ]);
+  live = lp || [];
   counts = Object.fromEntries((c || []).map((x) => [x.post_id, Number(x.n)]));
   approved = a || [];
 }
@@ -142,6 +148,63 @@ function postHtml(p) {
     <div class="cap"><span><span class="n">${esc(c.handle)}</span> ${title}${esc(p.caption)}</span><span class="t">${esc(p.when)}</span></div>
   </article>`;
 }
+// ---------- channel posts (drafted by the morning jobs, approved by a reviewer)
+const STK = (t, size = 20) => `<span style="font-size:${size}px;line-height:1.5"><span class="stk">${esc(t)}</span></span>`;
+function chanMedia(p) {
+  const d = p.data || {};
+  if (p.kind === 'news') {
+    const stat = d.stat ? `<span class="bigplate">${esc(d.stat)}</span><br>` : '';
+    const art = d.img
+      ? `<div class="media m45"><img class="ph" src="${esc(d.img)}" alt=""><span class="tag w">${esc(d.chip || 'NEWS')}</span><span class="stkline">${stat}${STK(d.headline)}</span></div>`
+      : `<div class="media m45" style="background:#0F172A"><span class="tag w">${esc(d.chip || 'NEWS')}</span><span class="stkline">${stat}${STK(d.headline, 24)}</span></div>`;
+    return art + (p.source_url ? `<a class="cta" href="${esc(p.source_url)}" target="_blank" rel="noopener" style="background:#F1F5F9;color:#0F172A">Read on ${esc(d.source || 'the source')}<span style="color:#64748B">›</span></a>` : '');
+  }
+  if (p.kind === 'insight') {
+    return `<div class="media m45" style="background:#F5F3FF;padding:30px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box">
+      <span class="tag" style="position:static;align-self:flex-start;background:#7C3AED">${esc(d.chip || 'INSIGHT')}</span>
+      <span style="display:flex;flex-direction:column;gap:16px">${(d.lines || []).map(([a, b]) => `<span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:700;letter-spacing:.1em;color:#7C3AED">${esc(a)}</span><span style="font-size:clamp(22px,7vw,30px);font-weight:700;letter-spacing:-.03em;color:#0F172A">${esc(b)}</span></span>`).join('')}</span>
+      <span style="font-size:13px;color:#6D28D9">${esc(d.foot || '')}</span></div>` + (p.source_url ? `<a class="cta" href="${esc(p.source_url)}" target="_blank" rel="noopener" style="background:#F1F5F9;color:#0F172A">Read on ${esc(d.source || 'the source')}<span style="color:#64748B">›</span></a>` : '');
+  }
+  if (p.kind === 'riddle') {
+    const open = play[p.id];
+    return `<div class="media m45" style="background:#2563EB;padding:30px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box">
+      <span class="tag w" style="position:static;align-self:flex-start;color:#2563EB">RIDDLE</span>
+      <span style="display:flex;flex-direction:column;gap:14px"><span style="font-size:clamp(22px,7vw,30px);font-weight:700;line-height:1.12;letter-spacing:-.035em;color:#fff">${esc(d.q1)}</span><span style="font-size:clamp(22px,7vw,30px);font-weight:700;line-height:1.12;letter-spacing:-.035em;color:#BFDBFE">${esc(d.q2)}</span></span>
+      ${open ? `<span class="reveal" style="background:#fff;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:2px"><span style="font-size:clamp(24px,8vw,36px);font-weight:800;letter-spacing:-.04em;color:#0F172A">${esc(d.answer)}</span><span style="font-size:13px;color:#64748B">${esc(d.note || '')}</span></span>`
+        : `<button data-reveal="${esc(p.id)}" style="min-height:84px;border:2px dashed rgba(255,255,255,.6);border-radius:16px;background:transparent;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer">Tap to reveal</button>`}</div>`;
+  }
+  if (p.kind === 'sort') {
+    const pick = play[p.id];
+    const cls = (i) => pick === undefined ? '' : (i === d.correct ? 'ok' : (i === pick ? 'no' : ''));
+    return `<div style="background:#F8FAFC;padding:22px 18px 20px;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+      <span style="display:flex;justify-content:space-between;align-items:center"><span class="tag" style="position:static;background:#0F172A">SORT THE ALERT</span><b style="font-size:13px;color:#2563EB">${pick === undefined ? 'Your pick?' : (pick === d.correct ? 'Right' : 'Not quite')}</b></span>
+      <span style="background:#fff;border:1px solid var(--line2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:#64748B">${esc(d.context)}</span><span style="font-size:19px;font-weight:700;line-height:1.3;letter-spacing:-.015em">${esc(d.quote)}</span></span>
+      <span style="display:flex;flex-direction:column;gap:8px">${(d.options || []).map((o, i) => `<button class="opt ${cls(i)}" data-pick="${esc(p.id)}" data-i="${i}">${esc(o)}</button>`).join('')}</span>
+      ${pick === undefined ? '' : `<span class="reveal" style="font-size:13.5px;line-height:1.45;color:#334155">${esc(d.explain)}</span>`}</div>`;
+  }
+  if (p.kind === 'callout') {
+    return `<div class="media" style="aspect-ratio:1/1;background:#0F172A;padding:30px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box">
+      <span class="tag" style="position:static;align-self:flex-start;background:#F43F5E">${esc(d.chip || 'CALLOUT')}</span>
+      <span style="font-size:clamp(44px,15vw,64px);font-weight:800;letter-spacing:-.05em;color:#fff;line-height:1">${esc(d.big)}</span>
+      <span style="font-size:18px;font-weight:600;line-height:1.35;color:#CBD5E1">${esc(d.sub)}</span></div>`;
+  }
+  if (p.kind === 'video' && d.yt) {
+    return `<div class="media m169" id="m-${esc(p.id)}"><img class="ph" src="https://i.ytimg.com/vi/${esc(d.yt)}/hqdefault.jpg" alt=""><button class="play" data-yt="${esc(d.yt)}" data-host="m-${esc(p.id)}" aria-label="Play">${I.play}</button>${d.dur ? `<span class="dur">${esc(d.dur)}</span>` : ''}</div>`;
+  }
+  return '';
+}
+const SUB = { news: 'Hotel & AI news', insight: 'Psychology', riddle: 'Riddle · from a real inbox', sort: 'Game · sort the alert', callout: 'Callout · from a real inbox', video: 'Research film' };
+function chanPostHtml(p, review) {
+  const c = chan(p.channel) || chan('news');
+  const d = p.data || {};
+  const when = p.published_at ? new Date(p.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Draft';
+  return `<article class="po" data-post="${esc(p.id)}">
+    <div class="ph-head"><a href="#c-${c.id}">${avatar(c)}</a><a class="who" href="#c-${c.id}"><b>${esc(c.handle)}</b><span>${esc(d.sub || SUB[p.kind] || '')}</span></a></div>
+    ${chanMedia(p)}${review ? '' : acts(p.id, 0)}
+    <div class="cap"><span><span class="n">${esc(c.handle)}</span> ${esc(d.take || '')}</span><span class="t">${esc(when)}</span></div>
+  </article>`;
+}
+
 function artifactPost(a) {
   const m = C.modules.find((x) => x.n === a.module);
   const img = a.image_path ? `<div class="media m45"><img class="ph" src="${account.imageUrl(a.image_path)}" alt="Artifact screenshot"></div>` : '';
@@ -157,7 +220,10 @@ function feed() {
   const stories = C.channels.map((c) => c.live
     ? `<a class="st" href="${c.id === 'preshift' ? '#lesson' : '#c-' + c.id}"><span class="ring" style="background:${ringBg(c.ring)}"><span><img class="ph" src="${c.avatar}" alt=""></span></span><b>${esc(c.id === 'vbc' ? 'VideoBookclub' : c.name)}</b></a>`
     : `<a class="st off" href="#channels"><span class="dash">${esc(c.initials)}</span><b>${esc(c.name)}</b></a>`).join('');
-  const posts = [...C.posts.map(postHtml)];
+  const stat = C.posts.map(postHtml);
+  const dyn = live.map((p) => chanPostHtml(p));
+  const posts = [stat[0]];
+  for (let i = 1, j = 0; i < stat.length || j < dyn.length;) { if (j < dyn.length) posts.push(dyn[j++]); if (j < dyn.length) posts.push(dyn[j++]); if (i < stat.length) posts.push(stat[i++]); }
   approved.forEach((a, k) => posts.splice(Math.min(1 + k * 2, posts.length), 0, artifactPost(a)));
   return `<header class="top"><span style="display:flex;align-items:center;gap:2px"><a href="#new" class="ib" aria-label="Post an artifact">${I.plus}</a><span class="word">Preshift<small>Floor School</small></span></span>
       <a href="#me" class="ib" aria-label="Your activity" style="position:relative">${I.heart}</a></header>
@@ -189,6 +255,15 @@ function tileHtml(t) {
 function channelPage(id) {
   const c = chan(id);
   if (!c || !c.live) return channels();
+  if (c.auto) {
+    const mine = live.filter((p) => p.channel === id);
+    return `<header class="top"><a href="#channels" class="ib" aria-label="Back">${I.back}</a><span style="flex:1;font-size:19px;font-weight:700;letter-spacing:-.03em">${esc(c.handle)}</span><span style="width:43px"></span></header>
+    <div class="prof"><span class="big" style="background:${ringBg(c.ring)}"><span><img class="ph" src="${c.avatar}" alt=""></span></span>
+      <span class="stats">${c.stats.map(([a, b]) => `<span><b>${esc(a)}</b><small>${esc(b)}</small></span>`).join('')}</span></div>
+    <div class="bio"><b>${esc(c.name)}</b><span>${esc(c.about)}</span></div>
+    <div class="btns"><button class="fb ${me.follows.has(id) ? '' : 'blue'}" data-follow="${id}">${me.follows.has(id) ? 'Following' : 'Follow'}</button></div>
+    <div style="height:14px"></div>${mine.length ? mine.map((p) => chanPostHtml(p)).join('') : '<div class="empty">First posts land on weekday mornings.</div>'}`;
+  }
   const grid = C.channelGrids[id] || [];
   const stats = c.stats || [[String(C.posts.filter((p) => p.channel === id).length), 'posts'], ['6', 'modules'], ['Free', 'always']];
   const hl = id === 'preshift' ? C.modules.map((m) => [m.img, m.short]) : grid.filter((t) => t.name).slice(0, 4).map((t) => [t.img, t.name]);
@@ -349,7 +424,15 @@ async function postArtifact() {
 async function admin() {
   if (!me.admin) return '<div class="empty">This page is for reviewers.</div>';
   const rows = await account.api('GET', '/rest/v1/fs_artifacts?select=*&status=eq.pending&order=created_at.asc') || [];
-  return `<header class="top"><a href="#me" class="ib" aria-label="Back">${I.back}</a><b style="font-size:16px">Review queue · ${rows.length}</b><span style="width:43px"></span></header>
+  drafts = await account.api('GET', '/rest/v1/fs_posts?select=*&status=eq.draft&order=created_at.asc') || [];
+  const draftHtml = drafts.map((p) => `<div class="draft">${chanPostHtml(p, true)}
+      ${(p.data && p.data.redacted) ? `<div style="padding:0 14px 8px;font-size:12px;font-weight:600;color:#BE123C">${esc(p.data.redacted)}</div>` : ''}
+      <div style="padding:0 14px 6px"><label style="font-size:11.5px;font-weight:700;letter-spacing:.1em;color:#94A3B8">FLOOR TAKE</label><textarea id="take-${esc(p.id)}" rows="3" style="width:100%;font:inherit;font-size:14px;border:1px solid var(--line2);border-radius:10px;padding:8px;margin-top:4px">${esc(p.data && p.data.take)}</textarea></div>
+      <div style="display:flex;gap:8px;padding:0 14px 18px;border-bottom:8px solid #F1F5F9"><button class="fb blue" data-pub="${esc(p.id)}" data-to="approved">Approve</button><button class="fb line" data-pub="${esc(p.id)}" data-to="skipped">Skip</button>${p.source_url ? `<a class="fb" href="${esc(p.source_url)}" target="_blank" rel="noopener" style="display:flex;align-items:center">Source</a>` : ''}</div></div>`).join('');
+  return `<header class="top"><a href="#me" class="ib" aria-label="Back">${I.back}</a><b style="font-size:16px">Review · ${rows.length + drafts.length}</b><span style="width:43px"></span></header>
+    <div class="h2">Morning drafts · ${drafts.length}</div><div class="sub2">Nothing posts until you approve it.</div>
+    ${draftHtml || '<div class="empty">No drafts waiting.</div>'}
+    <div class="h2" style="border-top:1px solid var(--line);margin-top:10px;padding-top:16px">Manager artifacts · ${rows.length}</div>
     ${rows.length ? rows.map((a) => `<div class="rev">${a.image_path ? `<img src="${account.imageUrl(a.image_path)}" alt="Submitted screenshot">` : ''}
       <span class="meta">Module ${esc(a.module)} · ${esc(a.display_as)} · ${new Date(a.created_at).toLocaleString()}</span>
       ${a.ran_on ? `<span><b>Ran it on</b> ${esc(a.ran_on)}</span>` : ''}<span><b>Found</b> ${esc(a.found)}</span>${a.changed ? `<span><b>Changed</b> ${esc(a.changed)}</span>` : ''}
@@ -437,6 +520,15 @@ document.addEventListener('click', async (e) => {
   if (d.vfull) { playVideo(d.vfull); return; }
   if (d.imgfull) { openViewer(`<img src="${d.imgfull}" alt="Standard operating procedure">`); return; }
   if (d.postArt) { await postArtifact(); return; }
+  if (d.reveal) { play[d.reveal] = true; const a = t.closest('article'); const p = live.find((x) => x.id === d.reveal) || drafts.find((x) => x.id === d.reveal); if (a && p) { const tmp = document.createElement('div'); tmp.innerHTML = chanPostHtml(p, !live.includes(p)); a.replaceWith(tmp.firstElementChild); } return; }
+  if (d.pick) { if (play[d.pick] !== undefined) return; play[d.pick] = Number(d.i); const a = t.closest('article'); const p = live.find((x) => x.id === d.pick) || drafts.find((x) => x.id === d.pick); if (a && p) { const tmp = document.createElement('div'); tmp.innerHTML = chanPostHtml(p, !live.includes(p)); a.replaceWith(tmp.firstElementChild); } return; }
+  if (d.pub) {
+    const p = drafts.find((x) => x.id === d.pub); const box = $(`take-${d.pub}`);
+    const body = { status: d.to }; if (d.to === 'approved') body.published_at = new Date().toISOString();
+    if (p && box && box.value.trim() !== (p.data.take || '')) body.data = { ...p.data, take: box.value.trim() };
+    const ok = await account.api('PATCH', `/rest/v1/fs_posts?id=eq.${encodeURIComponent(d.pub)}`, body, { Prefer: 'return=minimal' });
+    toast(ok ? (d.to === 'approved' ? 'Posted to the feed.' : 'Skipped.') : 'That did not save.'); await loadPublic(); render(); return;
+  }
   if (d.review) { const ok = await account.api('PATCH', `/rest/v1/fs_artifacts?id=eq.${d.review}`, { status: d.to, reviewed_at: new Date().toISOString() }, { Prefer: 'return=minimal' }); toast(ok ? (d.to === 'approved' ? 'Posted to the feed.' : 'Turned down.') : 'That did not save.'); await loadPublic(); render(); return; }
   if (d.signout) { await account.signOut(); location.hash = '#feed'; location.reload(); return; }
   if (d.wipe) {
